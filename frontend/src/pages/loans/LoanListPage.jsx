@@ -3,7 +3,8 @@
  *  Peminjaman — FLOW STATUS (pending -> approved -> returned / rejected)
  * ============================================================================
  *  Pola yang ditunjukkan:
- *   - Filter status disimpan di URL (?status=pending) supaya bisa di-refresh,
+ *   - Filter status & nomor halaman disimpan di URL (?status=pending&page=2)
+ *     supaya selalu sejalan (ganti filter = kembali ke halaman 1), bisa di-refresh,
  *     di-bookmark, dan ditautkan dari Dashboard.
  *   - Tombol aksi ditentukan oleh `allowed_next` dari backend, sehingga
  *     aturan flow TIDAK ditulis dua kali (backend tetap satu-satunya sumber
@@ -11,7 +12,7 @@
  *   - Aksi PATCH tanpa body (approve/return) dan dengan body (reject).
  *   - State "actingId" untuk men-disable tombol di baris yang sedang diproses.
  */
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Alert, EmptyState, Loader } from '../../components/Feedback'
 import { Pagination } from '../../components/Pagination'
 import { StatusBadge } from '../../components/StatusBadge'
@@ -37,7 +38,8 @@ export default function LoanListPage() {
   const toast = useToast()
 
   const status = query.get('status') ?? ''
-  const [page, setPage] = useState(1)
+  // Nilai dari URL bisa diubah siapa saja (?page=abc), jadi dipastikan angka >= 1.
+  const page = Math.max(1, parseInt(query.get('page'), 10) || 1)
   const [actingId, setActingId] = useState(null)
   const [rejecting, setRejecting] = useState(null) // loan yang sedang ditolak (modal)
 
@@ -46,10 +48,24 @@ export default function LoanListPage() {
     [status, page],
   )
 
-  function changeTab(value) {
-    setPage(1)
-    navigate(value ? `/loans?status=${value}` : '/loans', { replace: true })
+  /** Tulis filter ke URL. Nilai bawaan (semua status, halaman 1) tidak ditulis. */
+  function applyFilter(nextStatus, nextPage = 1) {
+    const params = new URLSearchParams()
+    if (nextStatus) params.set('status', nextStatus)
+    if (nextPage > 1) params.set('page', nextPage)
+    const search = params.toString()
+    // replace: ganti tab/halaman tidak menambah riwayat Back.
+    navigate(search ? `/loans?${search}` : '/loans', { replace: true })
   }
+
+  // Halaman bisa melebihi batas, misal data terakhir di halaman 2 baru saja
+  // disetujui sehingga tab "Menunggu" tinggal 1 halaman -> mundur ke halaman
+  // terakhir. Cukup dicek saat `data` baru datang.
+  useEffect(() => {
+    const lastPage = data?.meta.last_page
+    if (lastPage && page > lastPage) applyFilter(status, lastPage)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data])
 
   /**
    * Helper untuk menjalankan aksi apa pun pada satu peminjaman.
@@ -99,7 +115,7 @@ export default function LoanListPage() {
               role="tab"
               aria-selected={status === tab.value}
               className={`tab ${status === tab.value ? 'active' : ''}`}
-              onClick={() => changeTab(tab.value)}
+              onClick={() => applyFilter(tab.value)}
             >
               {tab.label}
             </button>
@@ -202,7 +218,7 @@ export default function LoanListPage() {
           </table>
         )}
 
-        <Pagination meta={data?.meta} onChange={setPage} />
+        <Pagination meta={data?.meta} onChange={(next) => applyFilter(status, next)} />
       </div>
 
       {rejecting && (
