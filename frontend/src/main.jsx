@@ -23,11 +23,7 @@ import './styles.css'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
-    {/* useTransitions={false}: perpindahan URL langsung diterapkan, satu render
-        dengan setState lain. Bawaannya, React Router menunda perubahan URL
-        dengan startTransition, sehingga setPage(1) + setSearchParams(...) di
-        LoanListPage menjadi DUA render dan mengirim satu request sia-sia. */}
-    <BrowserRouter useTransitions={false}>
+    <BrowserRouter>
       <ToastProvider>
         <AuthProvider>
           <App />

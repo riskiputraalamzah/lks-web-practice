@@ -85,10 +85,11 @@ Masa berlaku token diatur lewat `SANCTUM_EXPIRATION` (menit) di `.env`, bawaanny
 Token kedaluwarsa dibersihkan dengan `php artisan sanctum:prune-expired`. Perintah ini sudah dijadwalkan
 harian; saat development, penjadwal dijalankan dengan `php artisan schedule:work` (opsional).
 
-> **Pindah dari branch `master`?** Jalankan ulang `composer install` dan `php artisan migrate:fresh --seed`
-> (tabel `revoked_tokens` diganti `personal_access_tokens`), lalu `npm install` di `frontend/`.
-> `migrate:fresh` **menghapus semua data**. Kalau ingin kedua branch tetap punya data sendiri, pakai
-> `DB_DATABASE` yang berbeda. Baris `JWT_*` lama di `.env` boleh dihapus, dan `SANCTUM_EXPIRATION=120` ditambahkan.
+> **Pindah dari branch `master`?** Jalankan ulang `composer install`, lalu `php artisan migrate` (cukup menambah
+> tabel `personal_access_tokens`, data lama aman), dan `npm install` di `frontend/`. Tambahkan
+> `SANCTUM_EXPIRATION=120` di `.env`. Tabel `revoked_tokens` dan baris `JWT_*` boleh dibiarkan, sehingga satu
+> database bisa dipakai kedua branch. Hati-hati: `migrate:fresh` **menghapus semua data** dan hanya membuat
+> tabel milik branch yang sedang aktif.
 
 ## Menjalankan frontend
 

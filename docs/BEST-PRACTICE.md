@@ -289,7 +289,7 @@ Dipakai dalam **declarative mode**: `BrowserRouter` + `Routes`/`Route`.
 | Membaca / mengubah `?status=` | `const [searchParams, setSearchParams] = useSearchParams()` |
 
 - **Form harus ter-reset.** `/categories/1/edit` dan `/categories/new` memakai komponen yang sama, sehingga React memakai ulang *state*-nya dan isi form lama terbawa. `Layout.jsx` mengatasinya dengan `<Outlet key={pathname} />`: URL berubah berarti halaman dibuat ulang.
-- **`useTransitions={false}`** di `BrowserRouter`: supaya perubahan URL dan `setState` (misalnya `setPage(1)` + ganti tab) menjadi satu render, jadi hanya satu request yang dikirim.
+- **Status dan nomor halaman peminjaman sama-sama disimpan di URL** (`?status=pending&page=2`). Jangan dipisah (status di URL, halaman di `useState`): keduanya bisa tidak sejalan, dan karena React Router menunda perubahan URL dengan `startTransition`, ganti tab bisa mengirim dua request.
 - **`ScrollToTop`** dibuat sendiri, karena `<ScrollRestoration/>` hanya ada di data mode.
 
 **Kenapa tidak memakai `loader`/`action`?** React Router punya *data mode* yang bisa mengambil data sebelum halaman tampil. Di sini sengaja tidak dipakai, karena:
