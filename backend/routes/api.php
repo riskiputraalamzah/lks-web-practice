@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Route;
 | Cek daftar lengkap route dengan:   php artisan route:list --path=api
 |
 | Lapisan keamanan (dibaca dari luar ke dalam):
-|   1. 'jwt'           -> harus login (token valid)       gagal = 401
+|   1. 'auth:sanctum'  -> harus login (token valid)       gagal = 401
 |   2. 'role:admin'    -> harus role tertentu             gagal = 403
 |   3. cek di controller (misal: hanya pemilik data)      gagal = 403
 */
@@ -23,7 +23,10 @@ use Illuminate\Support\Facades\Route;
 Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
 
 // ---------- BUTUH LOGIN ----------
-Route::middleware('jwt')->group(function () {
+// 'auth:sanctum' = middleware 'auth' bawaan Laravel dengan guard 'sanctum':
+// membaca header "Authorization: Bearer <token>", mencocokkannya dengan tabel
+// personal_access_tokens, lalu mengisi $request->user().
+Route::middleware('auth:sanctum')->group(function () {
 
     Route::get('/auth/me', [AuthController::class, 'me']);
     Route::post('/auth/logout', [AuthController::class, 'logout']);

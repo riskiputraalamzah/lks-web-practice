@@ -39,6 +39,9 @@ return [
     'max_age' => 0,
 
     // false, karena kita kirim token lewat header Authorization (bukan cookie).
+    // Mode SPA cookie milik Sanctum butuh true, tapi kita TIDAK memakai mode itu
+    // (lihat config/sanctum.php). Biarkan false: browser jadi tidak memakai
+    // cookie untuk login ke API, sehingga serangan CSRF tidak berlaku di sini.
     'supports_credentials' => false,
 
 ];

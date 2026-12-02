@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Laravel\Sanctum\HasApiTokens;
 
 /**
  * #[Fillable] : kolom yang boleh diisi lewat User::create([...]) (mass assignment).
@@ -21,8 +22,11 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
+    // HasApiTokens (Sanctum) menambahkan method: createToken(), tokens(), dan
+    // currentAccessToken(). Tanpa trait ini, auth:sanctum selalu menjawab 401.
+
     /** @use HasFactory<UserFactory> */
-    use HasFactory;
+    use HasApiTokens, HasFactory;
 
     protected function casts(): array
     {

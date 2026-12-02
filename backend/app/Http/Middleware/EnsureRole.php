@@ -14,7 +14,7 @@ use Symfony\Component\HttpFoundation\Response;
  *   ->middleware('role:student')          // hanya siswa
  *   ->middleware('role:admin,student')    // keduanya
  *
- * WAJIB dipasang SETELAH middleware 'jwt', karena butuh $request->user().
+ * WAJIB dipasang SETELAH middleware 'auth:sanctum', karena butuh $request->user().
  *
  * Bedakan status code:
  *   401 Unauthorized = belum login / token salah   (siapa kamu?)
