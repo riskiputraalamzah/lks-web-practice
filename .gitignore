@@ -1,0 +1,49 @@
+# ==========================================================================
+#  .gitignore untuk SELURUH repo (root)
+#  backend/ dan frontend/ punya .gitignore sendiri untuk aturan khusus
+#  masing-masing. File ini berisi aturan umum, sekaligus pengaman tambahan.
+# ==========================================================================
+
+# ---------- VS Code ----------
+# Pengaturan pribadi tidak ikut ke Git. Yang boleh dibagikan ke tim hanya
+# daftar rekomendasi ekstensi.
+.vscode/*
+!.vscode/extensions.json
+*.code-workspace
+.history/
+
+# ---------- Editor / IDE lain ----------
+.idea/
+.fleet/
+.zed/
+.cursor/
+*.sublime-project
+*.sublime-workspace
+*.swp
+*.swo
+
+# ---------- Claude Code (pengaturan lokal) ----------
+.claude/settings.local.json
+.claude/worktrees/
+
+# ---------- Sistem operasi ----------
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---------- Rahasia / konfigurasi lokal ----------
+# .env berisi APP_KEY, password database, dll. JANGAN pernah di-commit.
+.env
+.env.*
+!.env.example
+
+# ---------- Dependency & hasil build ----------
+# Bisa dibuat ulang dengan composer install / npm install / npm run build.
+node_modules/
+/backend/vendor/
+/frontend/dist/
+
+# ---------- Log & file sementara ----------
+*.log
+*.tmp
+*.bak
