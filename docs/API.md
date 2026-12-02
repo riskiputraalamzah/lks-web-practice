@@ -20,12 +20,22 @@ Authorization: Bearer <token>         (semua endpoint kecuali login)
 | Data berhasil dibuat | **201** | `{ "data": { ... }, "message": "..." }` |
 | Data berhasil diubah / aksi status | 200 | `{ "data": { ... }, "message": "..." }` |
 | Data berhasil dihapus | **204** | *(kosong)* |
-| Belum login / token salah / kedaluwarsa | **401** | `{ "message": "..." }` |
+| Belum login / token salah / kedaluwarsa / sudah logout | **401** | `{ "message": "..." }` |
 | Login, tapi role tidak berhak | **403** | `{ "message": "..." }` |
 | Data / endpoint tidak ada | **404** | `{ "message": "..." }` |
 | Bentrok dengan kondisi data (masih dipakai, status tidak valid, stok habis) | **409** | `{ "message": "..." }` |
 | Validasi gagal | **422** | `{ "message": "...", "errors": { "field": ["pesan"] } }` |
 | Terlalu banyak percobaan login | 429 | `{ "message": "Too Many Attempts." }` |
+
+Pesan 401 dari middleware `auth:sanctum` ada dua:
+
+| Kondisi | `message` |
+|---|---|
+| Header `Authorization` tidak ada | `Token tidak ditemukan. Silakan login terlebih dahulu.` |
+| Token salah / kedaluwarsa / sudah logout | `Token tidak valid atau sudah kedaluwarsa. Silakan login ulang.` |
+
+Request ke `/api/*` **tanpa** header `Accept` pun tetap mendapat 401 JSON (bukan redirect). Walau begitu,
+tetap biasakan mengirim `Accept: application/json`.
 
 ---
 
@@ -40,7 +50,7 @@ Authorization: Bearer <token>         (semua endpoint kecuali login)
 // 200
 {
   "message": "Login berhasil.",
-  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3Mi...",
+  "token": "1|q3VZ8kXb0T5nWcR2mYfLsD7hJpE4uAiG9oKtNxB61c2d3e4f",
   "token_type": "Bearer",
   "expires_in": 7200,
   "user": { "id": 1, "name": "Admin Lab RPL", "email": "admin@lab.test", "role": "admin", "role_label": "Admin Lab" }
@@ -53,11 +63,16 @@ Authorization: Bearer <token>         (semua endpoint kecuali login)
 { "message": "Email wajib diisi. (and 1 more error)", "errors": { "email": ["Email wajib diisi."], "password": ["Password wajib diisi."] } }
 ```
 
+Catatan:
+- `token` berformat **`id|token`**. Kirim **utuh** (termasuk `1|`) di header: `Authorization: Bearer 1|q3VZ8k...`.
+- `expires_in` dalam **detik** (`SANCTUM_EXPIRATION` menit × 60). Dihitung sejak login dan **tidak** diperpanjang saat token dipakai.
+- Setiap login membuat token baru, jadi login di beberapa perangkat sekaligus diperbolehkan.
+
 ### `GET /auth/me`
 → `200 { "data": { id, name, email, role, role_label } }`
 
 ### `POST /auth/logout`
-→ `200 { "message": "Logout berhasil." }`. Setelah ini token tersebut ditolak (401).
+→ `200 { "message": "Logout berhasil." }`. Baris token ini dihapus dari tabel `personal_access_tokens`, jadi token tersebut langsung ditolak (401). Token di perangkat lain tetap berlaku.
 
 ---
 
