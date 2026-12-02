@@ -1,4 +1,4 @@
-import { Link } from '../router/Router'
+import { Link } from 'react-router'
 
 export function NotFoundPage() {
   return (

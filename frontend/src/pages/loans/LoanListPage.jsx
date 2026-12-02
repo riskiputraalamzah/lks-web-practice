@@ -4,7 +4,8 @@
  * ============================================================================
  *  Pola yang ditunjukkan:
  *   - Filter status disimpan di URL (?status=pending) supaya bisa di-refresh,
- *     di-bookmark, dan ditautkan dari Dashboard.
+ *     di-bookmark, dan ditautkan dari Dashboard. Dibaca & diubah dengan
+ *     useSearchParams, mirip useState tetapi nilainya tinggal di URL.
  *   - Tombol aksi ditentukan oleh `allowed_next` dari backend, sehingga
  *     aturan flow TIDAK ditulis dua kali (backend tetap satu-satunya sumber
  *     kebenaran). Frontend hanya menambah pengecekan role.
@@ -12,6 +13,7 @@
  *   - State "actingId" untuk men-disable tombol di baris yang sedang diproses.
  */
 import { useState } from 'react'
+import { Link, useSearchParams } from 'react-router'
 import { Alert, EmptyState, Loader } from '../../components/Feedback'
 import { Pagination } from '../../components/Pagination'
 import { StatusBadge } from '../../components/StatusBadge'
@@ -19,7 +21,6 @@ import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
 import { useFetch } from '../../hooks/useFetch'
 import { formatDate } from '../../lib/format'
-import { Link, useRouter } from '../../router/Router'
 import { loanService } from '../../services/loanService'
 import RejectLoanModal from './RejectLoanModal'
 
@@ -33,10 +34,10 @@ const TABS = [
 
 export default function LoanListPage() {
   const { isAdmin } = useAuth()
-  const { query, navigate } = useRouter()
+  const [searchParams, setSearchParams] = useSearchParams()
   const toast = useToast()
 
-  const status = query.get('status') ?? ''
+  const status = searchParams.get('status') ?? ''
   const [page, setPage] = useState(1)
   const [actingId, setActingId] = useState(null)
   const [rejecting, setRejecting] = useState(null) // loan yang sedang ditolak (modal)
@@ -48,7 +49,8 @@ export default function LoanListPage() {
 
   function changeTab(value) {
     setPage(1)
-    navigate(value ? `/loans?status=${value}` : '/loans', { replace: true })
+    // replace: ganti tab tidak menambah riwayat Back.
+    setSearchParams(value ? { status: value } : {}, { replace: true })
   }
 
   /**

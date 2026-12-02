@@ -5,10 +5,10 @@
  * Trik: untuk sekadar menghitung jumlah data, minta per_page=1 lalu baca
  * meta.total dari pagination Laravel. Tidak perlu endpoint khusus.
  */
+import { Link } from 'react-router'
 import { Alert, Loader } from '../components/Feedback'
 import { useAuth } from '../context/AuthContext'
 import { useFetch } from '../hooks/useFetch'
-import { Link } from '../router/Router'
 import { categoryService } from '../services/categoryService'
 import { loanService } from '../services/loanService'
 import { toolService } from '../services/toolService'

@@ -8,20 +8,21 @@
  *     jadi stok & category_id diubah ke Number sebelum dikirim
  */
 import { useEffect, useState } from 'react'
+import { Link, useNavigate, useParams } from 'react-router'
 import { Alert, Loader } from '../../components/Feedback'
 import { FormField } from '../../components/FormField'
 import { useToast } from '../../context/ToastContext'
 import { useFetch } from '../../hooks/useFetch'
 import { useForm } from '../../hooks/useForm'
-import { Link, useRouter } from '../../router/Router'
 import { categoryService } from '../../services/categoryService'
 import { toolService } from '../../services/toolService'
 
 const EMPTY = { category_id: '', code: '', name: '', stock: '0', description: '' }
 
-export default function ToolFormPage({ params }) {
-  const isEdit = Boolean(params.id)
-  const { navigate } = useRouter()
+export default function ToolFormPage() {
+  const { id } = useParams() // bagian ":id" di URL, selalu berupa string
+  const isEdit = Boolean(id)
+  const navigate = useNavigate()
   const toast = useToast()
   const form = useForm(EMPTY)
   const { setValues } = form
@@ -35,7 +36,7 @@ export default function ToolFormPage({ params }) {
     const controller = new AbortController()
 
     toolService
-      .get(params.id, controller.signal)
+      .get(id, controller.signal)
       .then(({ data }) => {
         setValues({
           category_id: String(data.category_id), // <select> butuh string
@@ -53,7 +54,7 @@ export default function ToolFormPage({ params }) {
       })
 
     return () => controller.abort()
-  }, [isEdit, params.id, setValues])
+  }, [isEdit, id, setValues])
 
   async function handleSubmit(event) {
     event.preventDefault()
@@ -70,7 +71,7 @@ export default function ToolFormPage({ params }) {
 
     try {
       const res = isEdit
-        ? await toolService.update(params.id, payload)
+        ? await toolService.update(id, payload)
         : await toolService.create(payload)
 
       toast.success(res.message)

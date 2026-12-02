@@ -76,7 +76,7 @@ export function AuthProvider({ children }) {
 
   const logout = useCallback(async () => {
     try {
-      // Beri tahu server agar token dimasukkan daftar hitam.
+      // Beri tahu server agar token dihapus dari tabel personal_access_tokens.
       await authService.logout()
     } catch {
       // Walau request gagal (misal server mati), sesi lokal tetap dihapus.

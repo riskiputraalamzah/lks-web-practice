@@ -9,15 +9,15 @@
  *     Gagal 401 -> "Email atau password salah." ditampilkan di atas form
  */
 import { useState } from 'react'
+import { useNavigate } from 'react-router'
 import { Alert } from '../components/Feedback'
 import { FormField } from '../components/FormField'
 import { useAuth } from '../context/AuthContext'
 import { useForm } from '../hooks/useForm'
-import { useRouter } from '../router/Router'
 
 export default function LoginPage() {
   const { login, notice } = useAuth()
-  const { navigate } = useRouter()
+  const navigate = useNavigate()
   const form = useForm({ email: '', password: '' })
   const [message, setMessage] = useState(null)
 

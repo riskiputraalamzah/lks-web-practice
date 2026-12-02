@@ -9,10 +9,10 @@
  *   - Hapus data: konfirmasi -> DELETE -> tangani 409 -> reload daftar
  */
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router'
 import { Alert, EmptyState, Loader } from '../../components/Feedback'
 import { useToast } from '../../context/ToastContext'
 import { useFetch } from '../../hooks/useFetch'
-import { Link } from '../../router/Router'
 import { categoryService } from '../../services/categoryService'
 
 export default function CategoryListPage() {

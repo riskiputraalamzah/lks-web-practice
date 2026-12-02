@@ -2,7 +2,7 @@
  * Siswa mengajukan peminjaman  ->  POST /api/loans  ->  status "pending".
  *
  * Pola yang ditunjukkan:
- *   - Membaca query string dari URL: /loans/new?tool_id=3
+ *   - Membaca query string dari URL dengan useSearchParams: /loans/new?tool_id=3
  *     (dikirim dari tombol "Pinjam" di halaman Daftar Alat)
  *   - Validasi ringan di frontend (UX cepat) + validasi WAJIB di backend
  *     (keamanan). Frontend boleh dilewati orang iseng, backend tidak.
@@ -10,23 +10,24 @@
  *     jadi otomatis tampil di bawah input jumlah.
  */
 import { useMemo } from 'react'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import { Alert, Loader } from '../../components/Feedback'
 import { FormField } from '../../components/FormField'
 import { useToast } from '../../context/ToastContext'
 import { useFetch } from '../../hooks/useFetch'
 import { useForm } from '../../hooks/useForm'
 import { todayISO } from '../../lib/format'
-import { Link, useRouter } from '../../router/Router'
 import { loanService } from '../../services/loanService'
 import { toolService } from '../../services/toolService'
 
 export default function LoanCreatePage() {
-  const { query, navigate } = useRouter()
+  const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
   const toast = useToast()
 
   const today = todayISO()
   const form = useForm({
-    tool_id: query.get('tool_id') ?? '',
+    tool_id: searchParams.get('tool_id') ?? '',
     quantity: '1',
     borrow_date: today,
     due_date: today,

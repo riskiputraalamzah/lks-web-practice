@@ -3,8 +3,8 @@
  *  CRUD #1 — Form Kategori (CREATE + UPDATE dalam SATU komponen)
  * ============================================================================
  *  Route:
- *    /categories/new        -> mode tambah  (params.id tidak ada)
- *    /categories/:id/edit   -> mode edit    (params.id ada)
+ *    /categories/new        -> mode tambah  (id tidak ada)
+ *    /categories/:id/edit   -> mode edit    (id ada)
  *
  *  Alur mode edit:
  *    1. GET /categories/:id  -> isi form dengan data lama
@@ -22,16 +22,17 @@
  *    }
  */
 import { useEffect, useState } from 'react'
+import { Link, useNavigate, useParams } from 'react-router'
 import { Alert, Loader } from '../../components/Feedback'
 import { FormField } from '../../components/FormField'
 import { useToast } from '../../context/ToastContext'
 import { useForm } from '../../hooks/useForm'
-import { Link, useRouter } from '../../router/Router'
 import { categoryService } from '../../services/categoryService'
 
-export default function CategoryFormPage({ params }) {
-  const isEdit = Boolean(params.id)
-  const { navigate } = useRouter()
+export default function CategoryFormPage() {
+  const { id } = useParams() // bagian ":id" di URL, selalu berupa string
+  const isEdit = Boolean(id)
+  const navigate = useNavigate()
   const toast = useToast()
   const form = useForm({ name: '', description: '' })
   const { setValues } = form
@@ -44,7 +45,7 @@ export default function CategoryFormPage({ params }) {
     const controller = new AbortController()
 
     categoryService
-      .get(params.id, controller.signal)
+      .get(id, controller.signal)
       .then((res) => {
         setValues({
           name: res.data.name,
@@ -59,7 +60,7 @@ export default function CategoryFormPage({ params }) {
       })
 
     return () => controller.abort()
-  }, [isEdit, params.id, setValues])
+  }, [isEdit, id, setValues])
 
   async function handleSubmit(event) {
     event.preventDefault()
@@ -69,7 +70,7 @@ export default function CategoryFormPage({ params }) {
 
     try {
       const res = isEdit
-        ? await categoryService.update(params.id, form.values)
+        ? await categoryService.update(id, form.values)
         : await categoryService.create(form.values)
 
       toast.success(res.message) // pesan sukses dari backend

@@ -11,12 +11,12 @@
  *  Siswa  : tombol Pinjam -> /loans/new?tool_id=ID
  */
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router'
 import { Alert, EmptyState, Loader } from '../../components/Feedback'
 import { Pagination } from '../../components/Pagination'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
 import { useFetch } from '../../hooks/useFetch'
-import { Link } from '../../router/Router'
 import { categoryService } from '../../services/categoryService'
 import { toolService } from '../../services/toolService'
 
